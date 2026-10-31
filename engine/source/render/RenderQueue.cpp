@@ -2,6 +2,7 @@
 #include "graphics/GraphicsAPI.h"
 #include "render/Mesh.h"
 #include "render/Material.h"
+#include "graphics/ShaderProgram.h"
 
 namespace engine
 {
@@ -15,8 +16,10 @@ namespace engine
 		for (auto& command : m_commands)
 		{
 			graphicsAPI.BindMaterial(command.material);
+			command.material->GetShaderProgram()->SetUniform("uModel", command.modelMatrix);
 			graphicsAPI.BindMesh(command.mesh);
 			graphicsAPI.DrawMesh(command.mesh);
+
 		}
 
 		m_commands.clear();

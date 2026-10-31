@@ -1,4 +1,6 @@
 #include "scene/GameObject.h"
+#include <glm/glm/ext/matrix_transform.hpp>
+
 
 namespace engine
 {
@@ -11,7 +13,7 @@ namespace engine
 				(*it)->Update(deltaTime);
 				++it;
 			}
-			else 
+			else
 			{
 				it = m_childern.erase(it);
 			}
@@ -41,5 +43,61 @@ namespace engine
 	void GameObject::MarkForDestroy()
 	{
 		m_isAlive = false;
+	}
+
+	const glm::vec3& GameObject::GetPosition() const
+	{
+		return m_position;
+	}
+
+	void GameObject::SetPosition(glm::vec3& position)
+	{
+		m_position = position;
+	}
+
+	const glm::vec3& GameObject::GetRotation() const
+	{
+		return m_rotation;
+	}
+
+	void GameObject::SetRotation(glm::vec3& rotation)
+	{
+		m_rotation = rotation;
+	}
+
+	const glm::vec3& GameObject::GetScale() const
+	{
+		return m_scale;
+	}
+
+	void GameObject::SetScale(glm::vec3& scale)
+	{
+		m_scale = scale;
+	}
+
+	glm::mat4 GameObject::GetLocalTransform() const
+	{
+		glm::mat4 mat = glm::mat4(1.f);
+
+		//Translation
+		mat = glm::translate(mat, m_position);
+		mat = glm::rotate(mat, m_rotation.x, glm::vec3(1.0, 0.0, 0.0));
+		mat = glm::rotate(mat, m_rotation.y, glm::vec3(0.0, 1.0, 0.0));
+		mat = glm::rotate(mat, m_rotation.z, glm::vec3(0.0, 0.0, 1.0));
+		mat = glm::scale(mat, m_scale);
+
+		return mat;
+	}
+
+	glm::mat4 GameObject::GetWorldTransform() const
+	{
+		if (m_parent)
+		{
+			return m_parent->GetWorldTransform() * GetLocalTransform();
+		}
+		else 
+		{
+			return GetLocalTransform();
+		}
 	}
 }

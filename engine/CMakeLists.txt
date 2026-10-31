@@ -40,12 +40,17 @@ add_library(${PROJECT_NAME} ${PROJECT_SOURCE_FILES})
 add_subdirectory(thirdparty/glfw-3.4 "${CMAKE_CURRENT_BINARY_DIR}/glfw_build")
 include_directories(thirdparty/glfw-3.4/include)
 
+add_subdirectory(thirdparty/glm-1.0.3/glm)
+include_directories(thirdparty/glm-1.0.3)
+
 # Add GLEW library
 set(BUILD_UTILS OFF CACHE BOOL "utilities" FORCE)
 add_subdirectory(thirdparty/glew/build/cmake "${CMAKE_CURRENT_BINARY_DIR}/glew_build")
 include_directories(thirdparty/glew/include)
 set_property(TARGET glew_s PROPERTY FOLDER GLEW)
 set_property(TARGET glew   PROPERTY FOLDER GLEW)
+
+include_directories(thirdparty/glm/)
 
 # Link all thirdparty libraries to Engine
 target_link_libraries(${PROJECT_NAME}

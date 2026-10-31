@@ -8,13 +8,13 @@ TestObject::TestObject()
 	layout (location = 0) in vec3 oPosition;
 	layout (location = 1) in vec3 oColor;
 
-	uniform vec2 uOffset;
+	uniform mat4 uModel;
 
 	out vec3 ouputColor; 
 	
 	void main()
 	{
-		gl_Position = vec4(oPosition.x + uOffset.x, oPosition.y + uOffset.y, oPosition.z, 1.0);
+		gl_Position = uModel * vec4(oPosition, 1.0);
 		ouputColor = oColor;
 	}
 )";
@@ -71,31 +71,34 @@ void TestObject::Update(float deltaTime)
 {
 	GameObject::Update(deltaTime);
 
+	auto position = GetPosition();
 	auto& input = engine::Engine::GetInstance().GetInputManager();
 
 	if (input.IsKeyPressed(GLFW_KEY_A))
 	{
-		m_offsetX -= 0.01f;
+		position.x -= 0.01f;
 	}
 	else if (input.IsKeyPressed(GLFW_KEY_D))
 	{
-		m_offsetX += 0.01f;
+		position.x += 0.01f;
 	}
 
 	if (input.IsKeyPressed(GLFW_KEY_W))
 	{
-		m_offsetY += 0.01f;
+		position.y += 0.01f;
 	}
 	else if (input.IsKeyPressed(GLFW_KEY_S))
 	{
-		m_offsetY -= 0.01f;
+		position.y -= 0.01f;
 	}
 
-	m_Material.SetParam("uOffset", m_offsetX, m_offsetY);
+	SetPosition(position);
+	SetScale(glm::vec3(0.5, 0.5, 1));
 
 	engine::RenderCommand command;
 	command.material = &m_Material;
 	command.mesh = m_mesh.get();
+	command.modelMatrix = GetWorldTransform();
 
 	auto& renderQueue = engine::Engine::GetInstance().GetRenderQueue();
 	renderQueue.Sumbmit(command);

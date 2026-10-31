@@ -3,6 +3,8 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <glm/glm/vec3.hpp>
+#include <glm/glm/mat4x4.hpp>
 
 namespace engine
 {
@@ -20,11 +22,27 @@ namespace engine
 		bool IsAlive() const;
 		void MarkForDestroy();
 
+		const glm::vec3& GetPosition() const;
+		void SetPosition(glm::vec3& position);
+
+		const glm::vec3& GetRotation() const;
+		void SetRotation(glm::vec3& rotation);
+
+		const glm::vec3& GetScale() const;
+		void SetScale(glm::vec3& scale);
+
+		glm::mat4 GetLocalTransform() const;
+		glm::mat4 GetWorldTransform() const;
+
 	private:
 		std::string m_name;
 		GameObject* m_parent = nullptr;
 		std::vector<std::unique_ptr<GameObject>> m_childern;
 		bool m_isAlive = true;
+
+		glm::vec3 m_position = glm::vec3(0.f);
+		glm::vec3 m_rotation = glm::vec3(0.f);
+		glm::vec3 m_scale = glm::vec3(1.f);
 
 		friend class Scene;
 	};

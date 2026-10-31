@@ -1,5 +1,7 @@
 #pragma once
+
 #include <vector>
+#include <glm/glm/mat4x4.hpp>
 
 namespace engine
 {
@@ -11,6 +13,7 @@ namespace engine
 	{
 		Mesh* mesh = nullptr;
 		Material* material = nullptr;
+		glm::mat4 modelMatrix;
 	};
 
 	class RenderQueue

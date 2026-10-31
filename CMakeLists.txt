@@ -13,6 +13,7 @@ set(PROJECT_SOURCE_FILES
 )
 
 include_directories(engine/thirdparty/glew/include)
+include_directories(engine/thirdparty/glm-1.0.3)
 
 # Game executable
 include_directories(source)
