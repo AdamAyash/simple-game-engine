@@ -5,6 +5,7 @@
 #include "input/InputManager.h"
 #include "graphics/GraphicsAPI.h"
 #include "render/RenderQueue.h"
+#include "scene/Scene.h"
 
 struct GLFWwindow;
 
@@ -35,6 +36,9 @@ namespace engine
 		GraphicsAPI& GetGraphicsAPI();
 		RenderQueue& GetRenderQueue();
 
+		void SetScene(Scene* scene);
+		Scene* GetScene() const;
+
 	private:
 		std::unique_ptr<Application> m_oApplication;
 		std::chrono::steady_clock::time_point m_lastTimePoint;
@@ -42,5 +46,6 @@ namespace engine
 		InputManager m_inputManager;
 		GraphicsAPI m_graphicsAPI;
 		RenderQueue m_renderQueue;
+		std::unique_ptr<Scene> m_currentScene;
 	};
 }

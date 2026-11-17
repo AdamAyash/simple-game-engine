@@ -6,6 +6,11 @@ namespace engine
 {
 	void GameObject::Update(float deltaTime)
 	{
+		for (auto& component : m_components)
+		{
+			component->Update(deltaTime);
+		}
+
 		for (auto it = m_childern.begin(); it != m_childern.end();)
 		{
 			if ((*it)->IsAlive())
@@ -43,6 +48,12 @@ namespace engine
 	void GameObject::MarkForDestroy()
 	{
 		m_isAlive = false;
+	}
+
+	void GameObject::AddComponent(Component* component)
+	{
+		m_components.emplace_back(component);
+		component->m_owner = this;
 	}
 
 	const glm::vec3& GameObject::GetPosition() const

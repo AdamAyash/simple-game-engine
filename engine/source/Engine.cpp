@@ -3,6 +3,9 @@
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include <iostream>
+#include "scene/Component.h"
+#include "scene/GameObject.h"
+#include "scene/components/CameraComponent.h"
 
 namespace engine
 {
@@ -13,7 +16,7 @@ namespace engine
 		{
 			inputManager.SetKeyPressed(key, true);
 		}
-		else if(action == GLFW_RELEASE)
+		else if (action == GLFW_RELEASE)
 		{
 			inputManager.SetKeyPressed(key, false);
 		}
@@ -49,7 +52,7 @@ namespace engine
 		glfwSetKeyCallback(m_window, keyCallback);
 
 		glfwMakeContextCurrent(m_window);
-		
+
 		if (glewInit() != GLEW_OK)
 		{
 			glfwTerminate();
@@ -78,7 +81,22 @@ namespace engine
 			m_graphicsAPI.SetClearColor(1.0, 1.0, 1.0, 1.0);
 			m_graphicsAPI.ClearBuffers();
 
-			m_renderQueue.Draw(m_graphicsAPI);
+			CameraData cameraData;
+
+			if (m_currentScene)
+			{
+				if (auto cameraObject = m_currentScene->GetMainCamera())
+				{
+					auto cameraComponent = cameraObject->GetComponent<CameraComponent>();
+					if (cameraComponent)
+					{
+						cameraData.viewMatrix = cameraComponent->GetViewMatrix();
+						cameraData.projectionMatrix = cameraComponent->GetProjectionMatrix();
+					}
+				}
+			}
+
+			m_renderQueue.Draw(m_graphicsAPI, cameraData);
 
 			glfwSwapBuffers(m_window);
 		}
@@ -118,5 +136,15 @@ namespace engine
 	RenderQueue& Engine::GetRenderQueue()
 	{
 		return m_renderQueue;
+	}
+
+	void Engine::SetScene(Scene* scene)
+	{
+		m_currentScene.reset(scene);
+	}
+
+	Scene* Engine::GetScene() const
+	{
+		return m_currentScene.get();
 	}
 }

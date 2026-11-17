@@ -9,12 +9,14 @@ TestObject::TestObject()
 	layout (location = 1) in vec3 oColor;
 
 	uniform mat4 uModel;
+	uniform mat4 uView;
+	uniform mat4 uProjection;
 
 	out vec3 ouputColor; 
 	
 	void main()
 	{
-		gl_Position = uModel * vec4(oPosition, 1.0);
+		gl_Position = uProjection * uView * uModel * vec4(oPosition, 1.0);
 		ouputColor = oColor;
 	}
 )";
@@ -32,7 +34,9 @@ TestObject::TestObject()
 
 	auto& grpahicsAPI = engine::Engine::GetInstance().GetGraphicsAPI();
 	auto shaderProgram = grpahicsAPI.CreateShaderProgram(vertexShader, fragmentShader);
-	m_Material.SetShaderProgram(shaderProgram);
+
+	auto material = std::make_shared<engine::Material>();
+	material->SetShaderProgram(shaderProgram);
 
 	std::vector<float> vertices =
 	{
@@ -64,7 +68,9 @@ TestObject::TestObject()
 		});
 
 	vertexLayout.stride = sizeof(float) * 6;
-	m_mesh = std::make_shared<engine::Mesh>(vertexLayout, vertices, indices);
+	auto mesh = std::make_shared<engine::Mesh>(vertexLayout, vertices, indices);
+
+	AddComponent(new engine::MeshComponent(material, mesh));
 }
 
 void TestObject::Update(float deltaTime)
@@ -94,12 +100,4 @@ void TestObject::Update(float deltaTime)
 
 	SetPosition(position);
 	SetScale(glm::vec3(0.5, 0.5, 1));
-
-	engine::RenderCommand command;
-	command.material = &m_Material;
-	command.mesh = m_mesh.get();
-	command.modelMatrix = GetWorldTransform();
-
-	auto& renderQueue = engine::Engine::GetInstance().GetRenderQueue();
-	renderQueue.Sumbmit(command);
 }
