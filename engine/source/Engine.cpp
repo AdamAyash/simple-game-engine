@@ -22,6 +22,28 @@ namespace engine
 		}
 	}
 
+	void mouseButtonCallback(GLFWwindow* window, int button, int action, int)
+	{
+		auto& inputManager = engine::Engine::GetInstance().GetInputManager();
+
+		if (action == GLFW_PRESS)
+		{
+			inputManager.SetMouseButtonPressed(button, true);
+		}
+		else if (action == GLFW_RELEASE)
+		{
+			inputManager.SetMouseButtonPressed(button, false);
+		}
+	}
+
+	void cursorPositionCallback(GLFWwindow* window, double xPos, double yPos)
+	{
+		auto& inputManager = engine::Engine::GetInstance().GetInputManager();
+		inputManager.SetMousePositionOld(inputManager.GetMousePositionCurrent());
+
+		inputManager.SetMousePositionCurrent(glm::vec2(xPos, yPos));
+	}
+
 	Engine& Engine::GetInstance()
 	{
 		static Engine instance;
@@ -50,6 +72,8 @@ namespace engine
 		}
 
 		glfwSetKeyCallback(m_window, keyCallback);
+		glfwSetMouseButtonCallback(m_window, mouseButtonCallback);
+		glfwSetCursorPosCallback(m_window, cursorPositionCallback);
 
 		glfwMakeContextCurrent(m_window);
 
@@ -59,6 +83,7 @@ namespace engine
 			return false;
 		}
 
+		m_graphicsAPI.Init();
 		return m_oApplication->Init();
 	}
 
@@ -81,7 +106,12 @@ namespace engine
 			m_graphicsAPI.SetClearColor(1.0, 1.0, 1.0, 1.0);
 			m_graphicsAPI.ClearBuffers();
 
-			CameraData cameraData;
+			int width = 0, height = 0;
+			glfwGetWindowSize(m_window, &width, &height);
+
+			float aspect = static_cast<float> (width) / static_cast<float>(height);
+
+			CameraData oCameraData;
 
 			if (m_currentScene)
 			{
@@ -90,15 +120,16 @@ namespace engine
 					auto cameraComponent = cameraObject->GetComponent<CameraComponent>();
 					if (cameraComponent)
 					{
-						cameraData.viewMatrix = cameraComponent->GetViewMatrix();
-						cameraData.projectionMatrix = cameraComponent->GetProjectionMatrix();
+						oCameraData.viewMatrix = cameraComponent->GetViewMatrix();
+						oCameraData.projectionMatrix = cameraComponent->GetProjectionMatrix(aspect);
 					}
 				}
 			}
 
-			m_renderQueue.Draw(m_graphicsAPI, cameraData);
-
+			m_renderQueue.Draw(m_graphicsAPI, oCameraData);
 			glfwSwapBuffers(m_window);
+
+			m_inputManager.SetMousePositionOld(m_inputManager.GetMousePositionCurrent());
 		}
 	}
 

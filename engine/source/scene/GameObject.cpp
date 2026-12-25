@@ -1,5 +1,6 @@
 #include "scene/GameObject.h"
 #include <glm/glm/ext/matrix_transform.hpp>
+#include <glm/glm/gtc/quaternion.hpp>
 
 
 namespace engine
@@ -66,12 +67,12 @@ namespace engine
 		m_position = position;
 	}
 
-	const glm::vec3& GameObject::GetRotation() const
+	const glm::quat& GameObject::GetRotation() const
 	{
 		return m_rotation;
 	}
 
-	void GameObject::SetRotation(glm::vec3& rotation)
+	void GameObject::SetRotation(glm::quat& rotation)
 	{
 		m_rotation = rotation;
 	}
@@ -92,9 +93,9 @@ namespace engine
 
 		//Translation
 		mat = glm::translate(mat, m_position);
-		mat = glm::rotate(mat, m_rotation.x, glm::vec3(1.0, 0.0, 0.0));
-		mat = glm::rotate(mat, m_rotation.y, glm::vec3(0.0, 1.0, 0.0));
-		mat = glm::rotate(mat, m_rotation.z, glm::vec3(0.0, 0.0, 1.0));
+		
+		mat = mat * glm::mat4_cast(m_rotation);
+
 		mat = glm::scale(mat, m_scale);
 
 		return mat;

@@ -16,6 +16,7 @@ namespace engine
 	class GraphicsAPI
 	{
 	public:
+		bool Init();
 		std::shared_ptr<ShaderProgram> CreateShaderProgram(const std::string& vertexSourcePath,
 			const std::string& fragmentSourcePath);
 

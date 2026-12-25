@@ -13,6 +13,11 @@ namespace engine
 		void Update(float deltaTime) override;
 
 		glm::mat4 GetViewMatrix() const;
-		glm::mat4 GetProjectionMatrix() const;
+		glm::mat4 GetProjectionMatrix(float aspect) const;
+
+	private:
+		float m_fov = 60.0f;
+		float m_near = 0.1f;
+		float m_far = 1000.0f;
 	};
 }

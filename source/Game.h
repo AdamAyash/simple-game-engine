@@ -11,5 +11,5 @@ public:
 	void Destroy() override;
 
 private:
-	engine::Scene m_scene;
+	engine::Scene* m_scene;
 };

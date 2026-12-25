@@ -6,6 +6,7 @@
 #include <memory>
 #include <glm/glm/vec3.hpp>
 #include <glm/glm/mat4x4.hpp>
+#include <glm/glm/ext/quaternion_float.hpp>
 
 namespace engine
 {
@@ -31,8 +32,8 @@ namespace engine
 
 			for (auto& component : m_components)
 			{
-				if(component->GetTypeId() == typeId)
-					return static_cast<T*>(component.get())
+				if (component->GetTypeId() == typeId)
+					return static_cast<T*>(component.get());
 			}
 
 			return nullptr;
@@ -41,8 +42,8 @@ namespace engine
 		const glm::vec3& GetPosition() const;
 		void SetPosition(glm::vec3& position);
 
-		const glm::vec3& GetRotation() const;
-		void SetRotation(glm::vec3& rotation);
+		const glm::quat& GetRotation() const;
+		void SetRotation(glm::quat& rotation);
 
 		const glm::vec3& GetScale() const;
 		void SetScale(glm::vec3& scale);
@@ -58,7 +59,7 @@ namespace engine
 		bool m_isAlive = true;
 
 		glm::vec3 m_position = glm::vec3(0.f);
-		glm::vec3 m_rotation = glm::vec3(0.f);
+		glm::quat m_rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
 		glm::vec3 m_scale = glm::vec3(1.f);
 
 		friend class Scene;
